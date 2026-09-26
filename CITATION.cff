@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+title: "音声分析自動化マニュアル 公開Notebook"
+message: "本教材を利用した場合は、対応する書籍とこのソフトウェアを引用してください。"
+type: software
+version: 1.0.0
+date-released: 2026-09-27
+authors:
+  - family-names: Ishihara
+    given-names: Takeshi
+license: MIT
+repository-code: "https://github.com/labphonlab/speech-analysis-automation-notebooks"
+url: "https://github.com/labphonlab/speech-analysis-automation-notebooks/releases/tag/v1.0.0"
