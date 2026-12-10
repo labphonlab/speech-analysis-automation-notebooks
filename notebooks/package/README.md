@@ -20,6 +20,14 @@
 | `07_psychopy_template/` | 第15〜17章 | PsychoPy統合・動的実験のテンプレート集 |
 | `08_research_pipeline.ipynb` | 第18〜19章 | 研究パイプライン構築 |
 
+### その他の同梱ファイル
+
+| ファイル | 内容 |
+|----------|------|
+| `requirements.txt` | 動作確認済みの依存パッケージとバージョン |
+| `generate_sample_audio.py` | 動作確認用の合成音声（プレースホルダー）を生成するスクリプト。本物の録音がなくてもコードを試せる。実際の研究には本物の録音を使用すること |
+| `validate_notebooks.py` | 全Notebookの構文検証スクリプト（CIパイプラインへの組み込みを想定） |
+
 ## 🚀 使い方
 
 ### 1. Google Driveにアップロード

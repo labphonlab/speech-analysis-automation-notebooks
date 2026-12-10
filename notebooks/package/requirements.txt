@@ -1,0 +1,17 @@
+# 音声分析自動化マニュアル 配布Notebookパッケージ - 依存パッケージ
+#
+# 第1〜14章（Google Colab環境）で使用するパッケージ。
+# バージョンは本書執筆時点で動作確認済みのものを記載している。
+# Google Colabでは多くのパッケージがプリインストール済みだが、
+# praat-parselmouthは明示的なインストールが必要。
+
+praat-parselmouth==0.4.7
+numpy>=1.24
+pandas>=2.0
+matplotlib>=3.7
+scipy>=1.10
+pyyaml>=6.0
+
+# 第15〜17章（ローカルPsychoPy環境）で追加に必要なパッケージ。
+# PsychoPyはGoogle Colabでは動作しないため、ローカルPCに別途インストールする。
+# psychopy==2023.2.3
