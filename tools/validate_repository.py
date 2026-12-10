@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import ast
 import json
 import wave
 from pathlib import Path
@@ -10,7 +11,20 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SKIP = {".git", "__pycache__", "results", "output"}
 errors: list[str] = []
-counts = {"notebooks": 0, "python": 0, "json": 0, "wav": 0}
+counts = {"notebooks": 0, "cells": 0, "python": 0, "json": 0, "wav": 0}
+
+
+def blank_magic_lines(source: str) -> str:
+    """Replace IPython magic lines (! or %) with blank lines.
+
+    Magic lines are not valid Python, but skipping the whole cell would
+    leave its ordinary code unchecked -- that is how a release with 117
+    broken cells passed this script in 2026-09.
+    """
+    return "\n".join(
+        "" if line.lstrip().startswith(("!", "%")) else line
+        for line in source.split("\n")
+    )
 
 
 def public_files(suffix: str):
@@ -32,6 +46,22 @@ for path in public_files(".ipynb"):
             errors.append(f"{path.relative_to(ROOT)}: nbformat is not 4")
         if not isinstance(notebook.get("cells"), list) or not notebook["cells"]:
             errors.append(f"{path.relative_to(ROOT)}: no cells")
+        for index, cell in enumerate(notebook.get("cells") or []):
+            if cell.get("cell_type") != "code":
+                continue
+            source = "".join(cell.get("source", []))
+            if not source.strip():
+                continue
+            # Teaching cells that deliberately raise are tagged and skipped.
+            if "raises-exception" in (cell.get("metadata", {}).get("tags") or []):
+                continue
+            counts["cells"] += 1
+            try:
+                ast.parse(blank_magic_lines(source))
+            except SyntaxError as exc:
+                errors.append(
+                    f"{path.relative_to(ROOT)}: cell {index}: Python syntax error: {exc}"
+                )
     except Exception as exc:
         errors.append(f"{path.relative_to(ROOT)}: invalid notebook: {exc}")
 

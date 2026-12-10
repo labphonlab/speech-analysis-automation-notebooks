@@ -15,6 +15,9 @@ Actionsなど）に組み込んで、リリース前に自動実行すること�
 意図的に構文エラーを含む教材セル（IndentationError・コロン忘れの実例）は
 "raises-exception"タグを付けて除外する。除外されたセル数が想定と異なる
 場合はエラー終了する。
+
+magic行（!pip install など）は行単位で検査から外す。セルを丸ごと外すと、
+同じセル内の通常のコードも検査されなくなる。
 """
 
 import ast
@@ -28,8 +31,17 @@ EXPECTED_INTENTIONAL_ERRORS = {
 }
 
 
-def is_magic_only_or_contains_magic(source):
-    return any(line.strip().startswith(("!", "%")) for line in source.split("\n"))
+def blank_magic_lines(source):
+    """IPythonのmagic行（!・%で始まる行）を空行に置き換える。
+
+    magic行はPythonとして構文が通らないので検査から外すが、セルを丸ごと
+    飛ばすと同じセル内の通常のコードも検査されなくなる（字下げの崩れが
+    見逃される）。そのため行単位で外す。
+    """
+    return "\n".join(
+        "" if line.lstrip().startswith(("!", "%")) else line
+        for line in source.split("\n")
+    )
 
 
 def validate_notebook(path):
@@ -44,10 +56,8 @@ def validate_notebook(path):
         if "raises-exception" in tags:
             intentional += 1
             continue
-        if is_magic_only_or_contains_magic(source):
-            continue
         try:
-            ast.parse(source)
+            ast.parse(blank_magic_lines(source))
         except SyntaxError as e:
             errors.append((i, str(e)))
     return errors, intentional

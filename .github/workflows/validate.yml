@@ -18,3 +18,6 @@ jobs:
         with:
           python-version: "3.12"
       - run: python tools/validate_repository.py
+      # 同梱の検証スクリプトも回す。raises-exception タグ付きの教材セルの
+      # 件数まで見るので、タグの付け外しの事故も止まる。
+      - run: python notebooks/package/validate_notebooks.py
