@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>音の高さの聞き分け</title>
+  <!-- 版を固定して読み込む。上げるときは移行の案内を読んで試し直す -->
+  <script src="https://unpkg.com/jspsych@8.4.0"></script>
+  <script src="https://unpkg.com/@jspsych/plugin-preload@2.1.0"></script>
+  <script src="https://unpkg.com/@jspsych/plugin-html-button-response@2.1.0"></script>
+  <script src="https://unpkg.com/@jspsych/plugin-audio-keyboard-response@2.2.0"></script>
+  <link rel="stylesheet" href="https://unpkg.com/jspsych@8.4.0/css/jspsych.css">
+  <!-- 刺激の一覧（Python が書き出す）と、課題の部品 -->
+  <script src="stimuli.js"></script>
+  <script src="headphone.js"></script>
+  <script src="adapt_quest.js"></script>
+  <script src="adapt_task.js"></script>
+</head>
+<body></body>
+<script>
+const VERSION = "f0-quest-1";
+let consentGranted = false;
+const jsPsych = initJsPsych({
+  // 公開するときは、ここを所属機関のサーバへの保存に置き換える
+  on_finish: () => {
+    if (consentGranted) jsPsych.data.get().localSave("csv", "result.csv");
+  },
+});
+const task = AdaptTask.createTask(STIMULI,
+  { nTrials: 40, guess: Math.log10(1.0), guessSd: 0.5 });
+
+const consent = {
+  type: jsPsychHtmlButtonResponse,
+  // 文面は所属機関の様式に合わせて書き換える
+  stimulus: `<h2>研究への参加のお願い</h2>
+    <p>2つの音の高さを聞き分ける実験です。</p>
+    <p>記録するのは、回答、反応時間、ブラウザと画面と音声出力の情報です。
+    氏名とメールアドレスは尋ねません。</p>
+    <p>途中でやめるときは、このタブを閉じてください。</p>`,
+  choices: ["同意して始める", "同意しない"],
+  data: { part: "consent" },
+  on_finish: (data) => {
+    if (data.response !== 0) {
+      jsPsych.abortExperiment("終了しました。このタブを閉じてください。");
+      return;
+    }
+    consentGranted = true;
+    jsPsych.data.addProperties(AdaptTask.collectEnvironment(
+      window, jsPsych.pluginAPI.audioContext(), VERSION));
+  },
+};
+
+const device = {
+  type: jsPsychHtmlButtonResponse,
+  stimulus: "<p>音を何で聞きますか。</p>",
+  choices: ["有線のヘッドホン・イヤホン", "無線のヘッドホン・イヤホン", "スピーカー"],
+  data: { part: "device" },
+};
+
+const preload = {
+  type: jsPsychPreload,
+  audio: [...HEADPHONE.map((h) => h.file),
+          ...STIMULI.pairs.flatMap((p) => [p.up, p.down])],
+};
+
+const soundCheckIntro = {
+  type: jsPsychHtmlButtonResponse,
+  stimulus: `<p>ヘッドホンをつけてください。次の6問では、3つの音が鳴ります。
+    いちばん小さい音が何番目かを、1・2・3のキーで答えてください。</p>`,
+  choices: ["始める"],
+};
+
+const keys = [];
+const headphonePassed = () => AdaptTask.headphoneScore(HEADPHONE, keys) >= 5;
+const soundCheck = HEADPHONE.map((item) => ({
+  type: jsPsychAudioKeyboardResponse,
+  stimulus: item.file,
+  choices: ["1", "2", "3"],
+  prompt: "<p>いちばん小さい音は？（1・2・3）</p>",
+  response_allowed_while_playing: false,
+  data: { part: "headphone", file: item.file },
+  on_finish: (data) => keys.push(data.response),
+}));
+
+const soundCheckResult = {
+  type: jsPsychHtmlButtonResponse,
+  stimulus: () => headphonePassed()
+    ? "<p>次に本番です。2つの音が続けて鳴ります。<br>" +
+      "前の音が高ければ F、後の音が高ければ J を押してください。</p>"
+    : "<p>音の確認を通らなかったので終了します。</p>",
+  choices: () => headphonePassed() ? ["始める"] : ["終了する"],
+  data: { part: "headphone_result" },
+  on_start: () => {
+    const score = AdaptTask.headphoneScore(HEADPHONE, keys);
+    jsPsych.data.addProperties({ headphone_score: score });
+  },
+};
+
+const trial = {
+  type: jsPsychAudioKeyboardResponse,
+  stimulus: () => task.next().file,
+  choices: ["f", "j"],
+  prompt: "<p>高いのは？　F＝前　J＝後</p>",
+  response_allowed_while_playing: false,
+  data: { part: "main" },
+  on_finish: (data) => Object.assign(data, task.record(data.response)),
+};
+
+jsPsych.run([
+  consent, device, preload, soundCheckIntro, ...soundCheck, soundCheckResult,
+  // 合格の基準（6問中5問）は、実験を始める前に決めておく
+  { timeline: [trial], conditional_function: headphonePassed, loop_function: () => !task.done() },
+]);
+</script>
+</html>

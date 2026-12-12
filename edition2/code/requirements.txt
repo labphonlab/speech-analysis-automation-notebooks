@@ -1,0 +1,11 @@
+# 第2章の一覧。音響測定の章（第4〜9・11〜15・18・19章）に必要な物だけを手で書いたもの。
+# pip freeze の出力ではない。版を == で留めてあるのは、Parselmouth の版が
+# 同梱される Praat の版を決めるため（第2章）。
+# Python 3.12 以上が必要（scipy==1.18.0 に 3.11 向けの配布物が無い）。
+praat-parselmouth==0.4.7
+numpy==2.4.4
+pandas==3.0.3
+scipy==1.18.0
+matplotlib==3.10.9
+soundfile==0.14.0
+PyYAML==6.0.3

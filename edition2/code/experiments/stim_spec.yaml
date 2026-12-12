@@ -1,0 +1,52 @@
+# 第15章の刺激セットの設定。合成音だけで作る。
+name: ch15_demo
+fs_out: 48000          # 全刺激をこの標本化周波数にそろえる
+rms_dbfs: -23.0        # level_region（既定は母音）の RMS をそろえる
+fade_s: 0.005
+dc_highpass_hz: 40
+seed: 1
+checks:
+  peak_dbfs_max: -1.0
+  rms_db: 0.5
+  dc_max: 0.002
+  edge_max: 0.001
+
+continua:
+  - id: f0
+    kind: f0                    # F0 の高さ（半音）。長さと強さは固定
+    unit: st
+    values: {start: -4, end: 4, n: 5, scale: linear}
+    source: {synth: vowel, f0_start: 125, f0_end: 115, voiced_s: 0.2}
+    tolerance: 0.1
+    # F1 の測定値は F0 で約 20 Hz 動く（直接合成でも同じ）。それより広い幅を許す
+    fixed: {duration_s: 0.001, rms_region_dbfs: 0.1, f1_hz: 40, f2_hz: 40}
+
+  - id: dur
+    kind: duration              # 母音の長さ（ms）。比で等間隔
+    unit: ms
+    values: {start: 100, end: 200, n: 5, scale: log}
+    # F0 は一定にする。動く F0 を詰めると、100 ms の段が F0 の許容範囲を超えた
+    source: {synth: vowel, f0_start: 120, f0_end: 120, voiced_s: 0.2}
+    stretch: [0.12, 0.28]       # 立ち上がりと立ち下がりの 20 ms は変えない
+    tolerance: 5
+    fixed: {rms_region_dbfs: 0.1, f0_hz: 1, f1_hz: 20, f2_hz: 40}
+
+  - id: f2
+    kind: formant               # 第2フォルマント（元の音からの差、Hz）
+    number: 2
+    unit: Hz
+    values: {start: -200, end: 200, n: 5}
+    source: {synth: vowel, f0_start: 120, f0_end: 120, voiced_s: 0.3}
+    tolerance: 25
+    fixed: {duration_s: 0.001, rms_region_dbfs: 0.1, f0_hz: 1, f1_hz: 20}
+
+  - id: vot
+    kind: vot                   # VOT（ms）。切り貼りで作る
+    unit: ms
+    values: {start: 10, end: 60, n: 6}
+    source: {synth: stop_vowel, vot_ms: 0}          # 母音を取る
+    aspirated: {synth: stop_vowel, vot_ms: 80}      # 破裂と帯気を取る
+    keep: syllable
+    level_region: [0.37, 0.47]  # どの段にもある母音の後半（秒）
+    tolerance: 2
+    fixed: {duration_s: 0.001, rms_region_dbfs: 0.1, f0_hz: 1}
