@@ -9,4 +9,7 @@
 | 知覚実験の提示・応答記録 | [第16章のPsychoPyコード](code/experiments/psychopy_task.py) |
 | ブラウザ実習 | [第17章のコード](code/experiments/adapt_experiment.html)・[合成音の教材デモ](https://labphonlab.github.io/phonetics-library/support/automation/ch17/adapt_experiment.html) |
 
+作図を試す場合は [figures/README.md](figures/README.md) を参照してください。固定版から取得するときは、
+コードと作図の二つのZIPを同じ場所に展開します。
+
 固定版は [Release v2.0.0](https://github.com/labphonlab/speech-analysis-automation-notebooks/releases/tag/v2.0.0) にあります。

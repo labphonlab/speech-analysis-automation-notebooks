@@ -1,0 +1,23 @@
+{
+  "_about": "音声学ライブラリの図の配色・線種の正本。seriesfig.py と seriesfig.R が読む。値を変えるときは体裁規程 §4.1 の数値も直す。色は電子版で見える色、L は CIE の明度で、紙版のグレースケールではこの明度の灰色になる（Ghostscript 10.07 の出力で L の差は1以内）。",
+  "ink": "#1A1A1A",
+  "ink_soft": "#555555",
+  "rule": "#767676",
+  "grid": "#E0E0E0",
+  "series": [
+    {"name": "black",  "color": "#000000", "L": 0,  "line": true,  "linestyle": "solid",   "marker": "circle",   "hatch": ""},
+    {"name": "blue",   "color": "#004488", "L": 29, "line": true,  "linestyle": "dashed",  "marker": "square",   "hatch": ""},
+    {"name": "red",    "color": "#BB5566", "L": 50, "line": true,  "linestyle": "dotted",  "marker": "triangle", "hatch": ""},
+    {"name": "yellow", "color": "#DDAA33", "L": 72, "line": false, "linestyle": "dashdot", "marker": "diamond",  "hatch": ""}
+  ],
+  "fills": [
+    {"name": "dark",  "color": "#004488", "L": 29, "hatch": "",    "text": "#FFFFFF"},
+    {"name": "mid",   "color": "#BB5566", "L": 50, "hatch": "",    "text": "#FFFFFF"},
+    {"name": "light", "color": "#DDAA33", "L": 72, "hatch": "",    "text": "#1A1A1A"},
+    {"name": "pale",  "color": "#DCE6F2", "L": 91, "hatch": "",    "text": "#1A1A1A"}
+  ],
+  "extra_hatches": ["////", "....", "xxxx"],
+  "tints": {"blue": "#DCE6F2", "red": "#F6E0E3", "yellow": "#F8EDCE", "gray": "#E6E6E6", "white": "#FFFFFF"},
+  "sequential_cmap": "cividis",
+  "spectrogram_cmap": "gray_r"
+}

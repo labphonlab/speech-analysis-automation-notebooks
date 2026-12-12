@@ -1,6 +1,6 @@
 # 音声分析自動化マニュアル — 公開Notebook
 
-**第2版『音声研究の自動化』**の教材は [edition2/code/](edition2/code/) と
+**第2版『音声研究の自動化』**の教材は [edition2/code/](edition2/code/)・[作図教材](edition2/figures/) と
 [第2版の固定版 v2.0.0](https://github.com/labphonlab/speech-analysis-automation-notebooks/releases/tag/v2.0.0) にあります。
 [第17章のブラウザ教材デモ](https://labphonlab.github.io/phonetics-library/support/automation/ch17/adapt_experiment.html) では合成刺激を使います。
 初版の教材は [v1.0.0](https://github.com/labphonlab/speech-analysis-automation-notebooks/releases/tag/v1.0.0) に残しています。
